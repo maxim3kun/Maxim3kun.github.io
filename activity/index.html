@@ -37,21 +37,26 @@ a,button{font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding
 </div>
 <script>
 (function(){
-  var API='https://api.maximegpt.com';
+  var APIS=['https://workspaceapi-server-production-407b11c0.up.railway.app','https://api.maximegpt.com'];
   var PATH='/activity';
   var frame=document.getElementById('frame'),wait=document.getElementById('wait'),
       msg=document.getElementById('msg'),home=document.getElementById('home');
-  function show(){
-    frame.src=API+PATH;
+  function show(api){
+    frame.src=api+PATH;
     frame.style.display='block';wait.style.display='none';home.style.display='block';
   }
   function probe(){
     msg.textContent="Connexion à l'Activity…";
+    tryApi(0);
+  }
+  function tryApi(i){
+    if(i>=APIS.length){fail();return;}
+    var api=APIS[i];
     var ctrl=('AbortController' in window)?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
-    fetch(API+'/api/public-status',{signal:ctrl?ctrl.signal:undefined})
-      .then(function(r){if(timer)clearTimeout(timer);if(r.ok)show();else fail();})
-      .catch(function(){if(timer)clearTimeout(timer);fail();});
+    fetch(api+'/api/public-status',{signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(timer)clearTimeout(timer);if(r.ok)show(api);else tryApi(i+1);})
+      .catch(function(){if(timer)clearTimeout(timer);tryApi(i+1);});
   }
   function fail(){
     msg.textContent="L'Activity n'est pas encore joignable depuis le site. Elle arrive très bientôt ⭐";
