@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Live — MaximeGPT</title>
+<meta name="description" content="🌌 Your 😻 AI: chat, voice, music &amp; games. !help">
+<meta name="theme-color" content="#12002e">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(120% 90% at 50% 0%,#2a0a5e 0%,#160038 55%,#0a001f 100%);color:#fff;overflow:hidden}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:#0a001f}
+#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.star{font-size:44px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.15);opacity:1}}
+h1{font-size:26px;font-weight:800} h1 span{color:#b06bff}
+p{color:#cbb8ff;max-width:420px;line-height:1.5;font-size:15px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+a,button{font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding:11px 20px;cursor:pointer;text-decoration:none;border:1px solid #7b2ff7}
+.primary{background:linear-gradient(135deg,#7b2ff7,#b06bff);color:#fff}
+.ghost{background:transparent;color:#d9c6ff}
+#home{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:10;display:none;background:rgba(18,0,46,.72);color:#e6d9ff;border:1px solid rgba(176,107,255,.55);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;text-decoration:none;backdrop-filter:blur(6px)}
+</style>
+</head>
+<body>
+<a id="home" href="/">← MaximeGPT</a>
+<iframe id="frame" title="Live" allow="microphone; camera; autoplay; fullscreen" allowfullscreen></iframe>
+<div id="wait">
+  <div class="star">⭐</div>
+  <h1>Maxime<span>GPT</span> Live</h1>
+  <p id="msg">Connexion à l'Activity…</p>
+  <div class="btns">
+    <button class="primary" id="retry" type="button">Réessayer</button>
+    <a class="ghost" href="/">Retour à l'accueil</a>
+  </div>
+</div>
+<script>
+(function(){
+  var API='https://api.maximegpt.com';
+  var PATH='/live';
+  var frame=document.getElementById('frame'),wait=document.getElementById('wait'),
+      msg=document.getElementById('msg'),home=document.getElementById('home');
+  function show(){
+    frame.src=API+PATH;
+    frame.style.display='block';wait.style.display='none';home.style.display='block';
+  }
+  function probe(){
+    msg.textContent="Connexion à l'Activity…";
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
+    fetch(API+'/api/public-status',{signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){if(timer)clearTimeout(timer);if(r.ok)show();else fail();})
+      .catch(function(){if(timer)clearTimeout(timer);fail();});
+  }
+  function fail(){
+    msg.textContent="L'Activity n'est pas encore joignable depuis le site. Elle arrive très bientôt ⭐";
+  }
+  document.getElementById('retry').addEventListener('click',probe);
+  probe();
+})();
+</script>
+</body>
+</html>
