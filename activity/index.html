@@ -38,11 +38,17 @@ a,button{font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding
 <script>
 (function(){
   var APIS=['https://workspaceapi-server-production-407b11c0.up.railway.app','https://api.maximegpt.com'];
-  var PATH='/activity';
   var frame=document.getElementById('frame'),wait=document.getElementById('wait'),
       msg=document.getElementById('msg'),home=document.getElementById('home');
-  function show(api){
-    frame.src=api+PATH;
+  function show(api,status){
+    // The Activity page needs its Discord application id in the path;
+    // bare /activity cannot start. Id comes from public-status.
+    var id=status&&status.activityClientId;
+    if(!id&&status&&status.inviteUrl){
+      var m=/[?&]client_id=(\d{17,20})/.exec(status.inviteUrl);
+      if(m)id=m[1];
+    }
+    frame.src=api+'/activity'+(id?'/'+id:'');
     frame.style.display='block';wait.style.display='none';home.style.display='block';
   }
   function probe(){
@@ -55,7 +61,7 @@ a,button{font:inherit;font-weight:700;font-size:14px;border-radius:999px;padding
     var ctrl=('AbortController' in window)?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},6000):null;
     fetch(api+'/api/public-status',{signal:ctrl?ctrl.signal:undefined})
-      .then(function(r){if(timer)clearTimeout(timer);if(r.ok)show(api);else tryApi(i+1);})
+      .then(function(r){if(timer)clearTimeout(timer);if(r.ok)return r.json().then(function(s){show(api,s);});tryApi(i+1);})
       .catch(function(){if(timer)clearTimeout(timer);tryApi(i+1);});
   }
   function fail(){
